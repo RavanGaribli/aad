@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EngPlay 30 Level</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+<header>
+  <h1>EngPlay 30 Level</h1>
+  <div>Level: <span id="level">1</span> | XP: <span id="xp">0</span></div>
+</header>
+
+<div id="menu" class="card">
+  <div class="big">Seçim edin</div>
+  <button onclick="startGame()">Oyun Oynamaq</button>
+  <button onclick="showRules()">Qaydaları Öyrənmək</button>
+</div>
+
+<div id="rules" class="card hide">
+  <div class="big">Qaydalar</div>
+  <ul id="rulesList"></ul>
+  <button onclick="backToMenu()">Geri</button>
+</div>
+
+<div id="game" class="card hide">
+  <div class="big" id="word">Sual</div>
+  <input type="text" id="answer" placeholder="Cavab yazın">
+  <button onclick="checkAnswer()">Yoxla</button>
+  <button onclick="nextQuestion()">Növbəti</button>
+  <div class="small" id="feedback">—</div>
+</div>
+
+</div>
+
+<script>
+// 30 level, hər level 5 placeholder sual → 150 sual
+const questions = [
+{% for i in range(1,151) %}
+  {en:"Question {{i}}", az:"Cavab {{i}}", level:{{(i-1)//5 + 1}}},
+{% endfor %}
+];
+
+let currentLevel = 1;
+let currentXP = 0;
+let currentQuestionIndex = 0;
+
+const xpForNextLevel = [];
+for(let i=1;i<=30;i++){ xpForNextLevel[i]=i*10; }
+
+function startGame(){
+  document.getElementById("menu").classList.add("hide");
+  document.getElementById("game").classList.remove("hide");
+  loadQuestion();
+}
+
+function showRules(){
+  document.getElementById("menu").classList.add("hide");
+  document.getElementById("rules").classList.remove("hide");
+  const rulesList = document.getElementById("rulesList");
+  rulesList.innerHTML = "";
+  questions.forEach(q=>{
+    rulesList.innerHTML += `<li><b>${q.en}</b>: ${q.az}</li>`;
+  });
+}
+
+function backToMenu(){
+  document.getElementById("rules").classList.add("hide");
+  document.getElementById("game").classList.add("hide");
+  document.getElementById("menu").classList.remove("hide");
+}
+
+function loadQuestion(){
+  const levelQuestions = questions.filter(q=>q.level<=currentLevel);
+  currentQuestionIndex = Math.floor(Math.random()*levelQuestions.length);
+  document.getElementById("word").innerText = levelQuestions[currentQuestionIndex].en;
+  document.getElementById("answer").value = "";
+  document.getElementById("feedback").innerText = "—";
+}
+
+function checkAnswer(){
+  const answer = document.getElementById("answer").value.trim().toLowerCase();
+  const levelQuestions = questions.filter(q=>q.level<=currentLevel);
+  const correct = levelQuestions[currentQuestionIndex].az.toLowerCase();
+  if(answer===correct){
+    document.getElementById("feedback").innerText = "Doğrudur ✅";
+    currentXP += 10;
+    document.getElementById("xp").innerText = currentXP;
+    if(currentXP >= xpForNextLevel[currentLevel]){
+      currentLevel++;
+      alert(`Təbriklər! Level up → ${currentLevel}`);
+      document.getElementById("level").innerText = currentLevel;
+    }
+  } else {
+    document.getElementById("feedback").innerText = "Səhv ❌ Düzgün cavab: " + correct;
+  }
+}
+
+function nextQuestion(){
+  loadQuestion();
+}
+</script>
+</body>
+</html>
